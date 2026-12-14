@@ -1,21 +1,24 @@
-# Arcnoids AI model configuration
+# Arcnoids AI preview setup
 
-The chat endpoint is served by the Next.js app at `POST /api/chat`. Provider credentials stay on the server and must never use a `NEXT_PUBLIC_` prefix.
+## AI provider
+The chat endpoint is `POST /api/chat`. Provider keys stay server-side and must never use a `NEXT_PUBLIC_` prefix.
 
-## Environment variables
+- `AI_PROVIDER`: `gemini` (default) or `openai`; chooses the preferred provider.
+- `GEMINI_API_KEY`: Google AI Studio key.
+- `GEMINI_MODEL`: optional model override (default `gemini-2.5-flash`).
+- `OPENAI_API_KEY`: optional OpenAI key.
+- `OPENAI_MODEL`: optional model override (default `gpt-6-luna`).
 
-- `AI_PROVIDER`: `openai` (default) or `gemini`. This sets the preferred provider.
-- `OPENAI_API_KEY`: optional OpenAI API key.
-- `OPENAI_MODEL`: optional model override (default: `gpt-4o-mini`).
-- `GEMINI_API_KEY`: optional Google AI Studio API key.
-- `GEMINI_MODEL`: optional model override (default: `gemini-2.5-flash`).
+If both keys exist, Arcnoids tries the preferred provider first and falls back to the other provider. Configure keys in Vercel Project Settings → Environment Variables, then redeploy. Never commit keys or paste them into source code.
 
-If both keys are configured, the app tries the preferred provider first and falls back to the other provider if the first fails. If only one key is configured, it uses that provider.
+## Current preview capabilities
+- AI text chat with provider fallback.
+- Multiple conversations saved in the current browser.
+- User-authored memory notes saved locally and supplied as context to chat.
+- Conversation deletion and local-data clearing.
 
-## Deploy
+## Not yet implemented
+There is no user login, cloud-synced history, server-side memory, team/account management, browser or computer automation, email/calendar/messaging integration, phone calling, booking, purchasing, payments, billing, usage metering, or production abuse protection. Do not present these as available features. The local browser storage is not a secure multi-user database and may be lost when browser data is cleared.
 
-Add the chosen provider key(s) to the Vercel project's Environment Variables for Production, Preview, and Development, then redeploy. Start with one provider key; the second can be added later.
-
-## Current scope
-
-This milestone adds text chat with provider routing and fallback. It does not yet execute browser actions, access personal accounts, persist long-term memory, or send messages/purchases. Those need separate integrations, permissions, durable storage, and approval flows.
+## Before inviting external testers
+Add authentication, per-user database storage, rate limiting, usage metering, monitoring, and a privacy policy. Use a separate test key with a small provider-side spend limit. The API key belongs in Vercel environment variables, not in chat or the frontend.
