@@ -17,7 +17,7 @@ function getProviderOrder(): Provider[] {
 async function askOpenAI(messages: ChatMessage[], memory: string) {
   const key = process.env.OPENAI_API_KEY;
   if (!key) throw new Error("OpenAI key is not configured.");
-  const model = process.env.OPENAI_MODEL || "gpt-6-luna";
+  const model = process.env.OPENAI_MODEL || "gpt-5-mini";
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
