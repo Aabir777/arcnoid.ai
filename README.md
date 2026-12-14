@@ -79,3 +79,15 @@ Arcnoids AI uses Clerk for phone-based sign-in and protected workspace/API route
 Never paste secret keys into chat or commit them to Git. SMS delivery and phone verification availability/pricing depend on the Clerk plan and configured SMS settings.
 
 The app's `/workspace` page and `/api/chat` endpoint require a valid Clerk session. The homepage and `/sign-in` remain public.
+
+
+## Agent runtime foundation (in progress)
+
+The backend now includes an isolated persistence and policy layer in `app/agent_runtime.py`:
+
+- Per-agent Markdown memory and daily journal files under a dedicated data directory.
+- Durable task records, approval records and an append-only audit event table in SQLite.
+- Explicit approval gates for outbound messages, calls, purchases, bookings, cancellations and account changes.
+- Agent IDs are validated before filesystem access to prevent workspace traversal.
+
+This is the storage and safety foundation, **not yet a running autonomous agent**. It does not launch a browser, execute queued tasks, connect external accounts, or run a background scheduler. Those capabilities require the agent loop and a provisioned computer provider. For production, mount a persistent volume at the configured data directory; do not use ephemeral serverless filesystem storage for user memory.
