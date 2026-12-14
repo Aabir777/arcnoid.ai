@@ -1,47 +1,102 @@
+import os
+import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 from uuid import uuid4
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="Arcnoids AI API", version="0.1.0")
+APP_DIR = Path(__file__).resolve().parent
+DB_PATH = Path(os.getenv("DATABASE_PATH", str(APP_DIR / "arcnoids.db")))
 
+app = FastAPI(title="Arcnoids AI API", version="0.2.0")
+
+allowed_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=[origin.strip() for origin in allowed_origins if origin.strip()],
     allow_credentials=True,
-    allow_methods=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
+
+
+@contextmanager
+def database():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DB_PATH)
+    connection.row_factory = sqlite3.Row
+    try:
+        yield connection
+        connection.commit()
+    finally:
+        connection.close()
+
+
+def initialise_database():
+    with database() as connection:
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS tasks (
+                id TEXT PRIMARY KEY,
+                instruction TEXT NOT NULL,
+                status TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+
+
+@app.on_event("startup")
+def on_startup():
+    initialise_database()
+
 
 class TaskCreate(BaseModel):
     instruction: str = Field(min_length=1, max_length=4000)
 
-class Task(BaseModel):
-    id: str
-    instruction: str
-    status: str
-    created_at: str
 
-# Temporary in-memory store for the first local milestone.
-tasks: list[Task] = []
+def task_from_row(row: sqlite3.Row) -> dict:
+    return {
+        "id": row["id"],
+        "instruction": row["instruction"],
+        "status": row["status"],
+        "created_at": row["created_at"],
+    }
+
 
 @app.get("/health")
 def health():
-    return {"ok": True, "service": "arcnoids-api", "version": "0.1.0"}
+    return {"ok": True, "service": "arcnoids-api", "version": "0.2.0"}
+
 
 @app.get("/api/tasks")
 def list_tasks():
-    return {"tasks": tasks}
+    with database() as connection:
+        rows = connection.execute(
+            "SELECT id, instruction, status, created_at FROM tasks ORDER BY created_at DESC"
+        ).fetchall()
+    return {"tasks": [task_from_row(row) for row in rows]}
+
 
 @app.post("/api/tasks", status_code=201)
 def create_task(payload: TaskCreate):
-    task = Task(
-        id=str(uuid4()),
-        instruction=payload.instruction.strip(),
-        status="queued",
-        created_at=datetime.now(timezone.utc).isoformat(),
-    )
-    tasks.insert(0, task)
-    return {"task": task, "message": "Task queued. Execution is not enabled yet."}
+    instruction = payload.instruction.strip()
+    if not instruction:
+        raise HTTPException(status_code=422, detail="Instruction cannot be empty.")
+
+    task = {
+        "id": str(uuid4()),
+        "instruction": instruction,
+        "status": "queued",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+    }
+    with database() as connection:
+        connection.execute(
+            "INSERT INTO tasks (id, instruction, status, created_at) VALUES (?, ?, ?, ?)",
+            (task["id"], task["instruction"], task["status"], task["created_at"]),
+        )
+    return {"task": task, "message": "Task saved. AI execution is not enabled yet."}
