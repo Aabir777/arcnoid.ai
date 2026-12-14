@@ -1,11 +1,11 @@
 # Arcnoids AI preview setup
 
 ## AI provider
-The chat endpoint is `POST /api/chat`. Provider keys stay server-side and must never use a `NEXT_PUBLIC_` prefix.
+The chat endpoint is `POST /api/chat`. Gemini uses Google's Interactions API with `gemini-3.5-flash-lite`. Provider keys stay server-side and must never use a `NEXT_PUBLIC_` prefix.
 
 - `AI_PROVIDER`: `gemini` (default) or `openai`; chooses the preferred provider.
 - `GEMINI_API_KEY`: Google AI Studio key.
-- `GEMINI_MODEL`: optional model override (default `gemini-2.5-flash`).
+- `GEMINI_MODEL`: optional model override (default `gemini-3.5-flash-lite`).
 - `OPENAI_API_KEY`: optional OpenAI key.
 - `OPENAI_MODEL`: optional model override (default `gpt-5-mini`).
 
