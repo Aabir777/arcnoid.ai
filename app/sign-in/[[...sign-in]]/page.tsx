@@ -22,8 +22,6 @@ export default function SignInPage() {
             },
             variables: {
               colorPrimary: "#171717",
-              colorText: "#171717",
-              colorTextSecondary: "#777772",
               colorBackground: "#ffffff",
               borderRadius: "10px",
               fontFamily: "Inter, Arial, sans-serif",
