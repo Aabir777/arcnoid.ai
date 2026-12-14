@@ -28,6 +28,7 @@ export default function Workspace() {
   const [memory, setMemory] = useState("");
   const [panel, setPanel] = useState<"chat" | "memory" | "settings">("chat");
   const [memoryDraft, setMemoryDraft] = useState("");
+  const [selectedApp, setSelectedApp] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -131,6 +132,7 @@ export default function Workspace() {
         <button className={`ai-nav ${panel === "chat" ? "active" : ""}`} onClick={() => setPanel("chat")}>◫ <span>Assistant</span></button>
         <button className={`ai-nav ${panel === "memory" ? "active" : ""}`} onClick={() => { setMemoryDraft(memory); setPanel("memory"); }}>◉ <span>Memory</span></button>
         <button className={`ai-nav ${panel === "settings" ? "active" : ""}`} onClick={() => setPanel("settings")}>⚙ <span>Settings</span></button>
+        <button className="ai-nav" onClick={() => { setSelectedApp(""); setNotice("Choose an app from the connections panel to see its setup status."); }}>⌘ <span>Connected apps</span></button>
         <div className="ai-history-heading">RECENT</div>
         <div className="ai-thread-list">
           {threads.slice().sort((a,b) => b.updatedAt - a.updatedAt).map((thread) => (
@@ -194,6 +196,29 @@ export default function Workspace() {
           <div className="ai-panel-actions"><button onClick={() => { if (confirm("Delete all conversations and personal notes from this browser?")) { localStorage.removeItem(THREADS_KEY); localStorage.removeItem(MEMORY_KEY); const t = makeThread(); setThreads([t]); setActiveId(t.id); setMemory(""); setMemoryDraft(""); setPanel("chat"); setNotice("Local data cleared."); } }}>Clear local data</button></div>
         </div>}
       </section>
+
+      <aside className="ai-integrations-panel">
+        <div className="ai-integrations-head"><div><div className="ai-eyebrow">YOUR WORKSPACE</div><h2>Connected apps</h2></div><span className="ai-app-count">0 connected</span></div>
+        <p className="ai-integrations-intro">Connect the tools you use every day. You control what Arcnoids can access.</p>
+        <div className="ai-integration-group">GOOGLE WORKSPACE</div>
+        {[
+          {name:"Gmail",desc:"Read, search and draft emails",mark:"M",tone:"gmail"},
+          {name:"Google Calendar",desc:"View and manage your schedule",mark:"31",tone:"calendar"},
+          {name:"Google Drive",desc:"Find and work with your files",mark:"▲",tone:"drive"},
+        ].map((app) => <div className={`ai-integration-card ${selectedApp === app.name ? "chosen" : ""}`} key={app.name}>
+          <div className={`ai-app-icon ${app.tone}`}>{app.mark}</div><div className="ai-app-copy"><strong>{app.name}</strong><small>{app.desc}</small><em>Not connected</em></div>
+          <button onClick={() => { setSelectedApp(app.name); setNotice(`${app.name} OAuth connection is not configured yet. No account has been connected.`); }}>Connect</button>
+        </div>)}
+        <div className="ai-integration-group">MESSAGING</div>
+        {[
+          {name:"WhatsApp",desc:"Message your assistant",mark:"◉",tone:"whatsapp"},
+          {name:"Telegram",desc:"Chat with your assistant",mark:"➤",tone:"telegram"},
+        ].map((app) => <div className={`ai-integration-card ${selectedApp === app.name ? "chosen" : ""}`} key={app.name}>
+          <div className={`ai-app-icon ${app.tone}`}>{app.mark}</div><div className="ai-app-copy"><strong>{app.name}</strong><small>{app.desc}</small><em>Not connected</em></div>
+          <button onClick={() => { setSelectedApp(app.name); setNotice(`${app.name} connection setup is not configured yet. No account has been connected.`); }}>Connect</button>
+        </div>)}
+        <div className="ai-integrations-foot"><span className="ai-lock">▣</span><p>Connections will require your permission. You can revoke access at any time.</p></div>
+      </aside>
     </main>
   );
 }
