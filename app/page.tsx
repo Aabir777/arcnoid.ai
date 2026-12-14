@@ -1,33 +1,23 @@
-"use client";
-
 import Link from "next/link";
 
+function Phone({kind}:{kind:"chat"|"flight"|"call"|"approval"}) {
+  return <div className={"phone phone-"+kind}><div className="phone-island"/><div className="phone-status"><span>9:41</span><span>● ● ▰</span></div>
+    {kind==="chat"&&<><div className="phone-contact">‹ <b>Arcnoids</b><small>online</small></div><div className="chat-date">Today 9:38 AM</div><div className="bubble user-bubble">Can you move my dentist appointment to Thursday and shift dinner to 8?</div><div className="bubble agent-bubble">On it. I’ll check both calendars and contact them.</div><div className="bubble agent-bubble">Done — dentist moved to Thursday at 10:30 AM. Dinner is now 8 PM.</div><div className="phone-input">Message Arcnoids <span>＋</span></div></>}
+    {kind==="flight"&&<><div className="phone-contact"><b>Travel update</b><small>Arcnoids</small></div><div className="flight-card"><small>YOUR FLIGHT</small><h3>SFO <span>→</span> DEN</h3><p>San Francisco to Denver</p><div className="flight-line"/><b>Boarding pass ready</b><small>Seat 14A · Gate B12</small></div><div className="bubble agent-bubble">Your flight is delayed by 45 minutes. I’ve found a later airport pickup so you don’t have to rush.</div></>}
+    {kind==="call"&&<><div className="call-screen"><div className="call-avatar">a</div><b>Arcnoids AI</b><small>Calling your assistant</small><div className="call-wave">〰 〰 〰</div><div className="call-controls"><i>⌕</i><i>◉</i><i>×</i></div></div></>}
+    {kind==="approval"&&<><div className="phone-contact"><b>Arcnoids</b><small>secure approval</small></div><div className="bubble agent-bubble">Your electricity bill is ready to pay.</div><div className="payment-card"><small>PAYMENT REQUEST</small><h2>₹2,480</h2><p>Electricity bill · BESCOM</p><div className="payment-line"/><div className="payment-row"><span>Account</span><b>•••• 4821</b></div><div className="payment-row"><span>Due date</span><b>18 Dec</b></div><button>Approve payment</button><small>You stay in control</small></div></>}
+  </div>
+}
+
 export default function Home() {
-  return (
-    <main className="instinct-home">
-      <header className="instinct-nav">
-        <Link className="instinct-brand" href="/">
-          <span className="instinct-mark">a</span>
-          <span>arcnoids<span className="instinct-ai">.ai</span></span>
-        </Link>
-        <Link className="instinct-signin" href="/workspace">Workspace <span>↗</span></Link>
-      </header>
-
-      <section className="instinct-hero">
-        <div className="instinct-kicker"><span /> A PERSONAL AI AGENT</div>
-        <h1>Your life,<br /><em>with a little more help.</em></h1>
-        <p>
-          Arcnoids is your personal AI agent. Tell it what you need, give it
-          context, and let it help handle the work across your digital life.
-        </p>
-        <Link className="instinct-cta" href="/workspace">Explore the workspace <span>↗</span></Link>
-        <div className="instinct-footnote">A new way to get things done. Coming soon.</div>
-      </section>
-
-      <footer className="instinct-footer">
-        <span>ARCNOIDS AI</span>
-        <span>BUILT FOR EVERYDAY LIFE</span>
-      </footer>
-    </main>
-  );
+ return <main className="instinct-site">
+  <header className="instinct-header"><Link href="/" className="instinct-logo"><span>a</span> arcnoids</Link><Link href="/workspace" className="header-login">Log in <b>↗</b></Link></header>
+  <section className="instinct-intro"><div className="intro-copy"><div className="tiny-label">MEET YOUR PERSONAL AI</div><h1>A personal assistant that understands <em>what’s important to you.</em></h1><p>Hand off the things on your to-do list. Arcnoids can help manage the everyday tasks that take up your time.</p><Link className="intro-button" href="/workspace">Get started <span>↗</span></Link></div><div className="intro-visual"><Phone kind="chat"/></div></section>
+  <section className="instinct-section"><div className="section-copy"><div className="tiny-label">LESS TO-DO. MORE DONE.</div><h2>Hand off the things on your to-do list</h2><p>Ask Arcnoids to organise your day, follow up on plans, research something or take care of the small tasks you keep putting off.</p></div><div className="section-visual"><Phone kind="chat"/></div></section>
+  <section className="instinct-section reverse"><div className="section-copy"><div className="tiny-label">A STEP AHEAD</div><h2>It can keep an eye on things for you</h2><p>From important updates to changing plans, Arcnoids can keep track of what matters and let you know when something needs your attention.</p></div><div className="section-visual"><Phone kind="flight"/></div></section>
+  <section className="instinct-section"><div className="section-copy"><div className="tiny-label">HERE WHEN YOU NEED IT</div><h2>Talk to it like you would a friend</h2><p>Send a message or use your voice. Tell Arcnoids what you need in your own words, without learning another complicated tool.</p></div><div className="section-visual"><Phone kind="call"/></div></section>
+  <section className="instinct-section reverse"><div className="section-copy"><div className="tiny-label">YOU’RE ALWAYS IN CONTROL</div><h2>Private and secure by design</h2><p>You decide what Arcnoids can access. Sensitive actions should always come back to you for approval, and you stay in control.</p></div><div className="section-visual"><Phone kind="approval"/></div></section>
+  <section className="instinct-connect"><div className="tiny-label">FITS INTO YOUR LIFE</div><h2>Works with the things you already use</h2><p>Bring your everyday tools together. Arcnoids is being built to work across your digital life, with your permission.</p><div className="integration-chips"><span>EMAIL</span><span>CALENDAR</span><span>MESSAGING</span><span>WEB</span><span>YOUR APPS</span></div><Link href="/workspace" className="intro-button">Get started <span>↗</span></Link></section>
+  <footer className="instinct-bottom"><Link href="/" className="instinct-logo"><span>a</span> arcnoids</Link><small>YOUR PERSONAL AI ASSISTANT</small><small>© 2026 ARCNOIDS AI</small></footer>
+ </main>
 }
