@@ -151,3 +151,29 @@ a{color:inherit}
 .auth-setup h1{font-size:27px;letter-spacing:-1px;font-weight:600;margin:0 0 12px}
 .auth-setup p{font-size:14px;line-height:1.65;color:#777;margin:0 0 22px}
 .auth-setup a{font-size:13px;color:#171717;text-decoration:underline;text-underline-offset:4px}
+
+
+/* Instinct-style connected apps rail */
+.ai-integrations-panel{width:310px;flex-shrink:0;border-left:1px solid #ececea;padding:29px 19px 22px;background:#fff;min-height:100vh;display:flex;flex-direction:column}
+.ai-integrations-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.ai-integrations-head h2{font-size:17px;letter-spacing:-.5px;font-weight:600;margin:8px 0 0}
+.ai-app-count{font-size:9px;color:#888;background:#f3f3f1;border-radius:20px;padding:6px 8px;white-space:nowrap}
+.ai-integrations-intro{font-size:11px;line-height:1.6;color:#888;margin:12px 0 25px}
+.ai-integration-group{font-size:9px;letter-spacing:1.2px;font-weight:650;color:#aaa;margin:13px 0 8px}
+.ai-integration-card{display:flex;align-items:center;gap:9px;padding:11px 0;border-bottom:1px solid #f0f0ed;transition:background .15s}
+.ai-integration-card.chosen{background:#fafaf8;margin:0 -8px;padding:11px 8px;border-radius:8px}
+.ai-app-icon{width:31px;height:31px;border:1px solid #eee;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0;color:#555;background:#fff}
+.ai-app-icon.gmail{color:#d94b3d}.ai-app-icon.calendar{color:#4285f4}.ai-app-icon.drive{color:#269b68}.ai-app-icon.whatsapp{color:#239b62}.ai-app-icon.telegram{color:#299ed8}
+.ai-app-copy{min-width:0;flex:1}
+.ai-app-copy strong,.ai-app-copy small,.ai-app-copy em{display:block}
+.ai-app-copy strong{font-size:11px;font-weight:600;color:#333}
+.ai-app-copy small{font-size:9px;color:#999;margin-top:3px;white-space:nowrap}
+.ai-app-copy em{font-style:normal;font-size:9px;color:#b0a18c;margin-top:5px}
+.ai-integration-card>button{border:1px solid #e6e6e2;border-radius:6px;background:#fff;color:#444;font:inherit;font-size:9px;padding:6px 9px;cursor:pointer}
+.ai-integration-card>button:hover{border-color:#aaa;background:#fafaf8}
+.ai-integrations-foot{display:flex;align-items:flex-start;gap:8px;margin-top:auto;padding-top:22px}
+.ai-integrations-foot p{font-size:9px;line-height:1.6;color:#aaa;margin:0}
+.ai-lock{font-size:12px;color:#888}
+@media(max-width:1050px){.ai-integrations-panel{width:270px;padding-left:14px;padding-right:14px}}
+@media(max-width:820px){.ai-integrations-panel{width:100%;min-height:auto;border-left:0;border-top:1px solid #ececea;padding:20px;display:block}.ai-integrations-head{max-width:600px}.ai-integrations-intro{margin-bottom:15px}.ai-integration-card{max-width:600px}.ai-integrations-foot{margin-top:12px;padding-top:12px}}
+@media(max-width:700px){.ai-workspace{flex-wrap:wrap}.ai-sidebar{min-height:100vh}.ai-main{min-height:100vh}.ai-integrations-panel{margin-left:58px;width:calc(100% - 58px)}}
