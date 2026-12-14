@@ -94,3 +94,39 @@ a{color:inherit}
 .ai-notice span{color:#555}
 .ai-disclaimer{text-align:center;color:#aaa;font-size:9px;margin-top:13px;line-height:1.5}
 @media(max-width:700px){.ai-sidebar{width:58px;padding:20px 8px}.ai-brand{padding:0 7px 42px;font-size:0}.ai-brand>span:last-child,.ai-nav-label,.ai-nav span,.ai-sidebar-bottom>div:not(.ai-avatar){display:none}.ai-nav{justify-content:center;padding:12px 0;font-size:17px}.ai-sidebar-bottom{justify-content:center}.ai-topbar{padding:0 15px}.ai-chat-layout{width:calc(100% - 28px);padding-top:35px}.ai-chat-heading h1{font-size:28px}.ai-starters{grid-template-columns:1fr}.ai-starters button{padding:10px}.ai-messages{max-height:calc(100vh - 370px)}}
+
+
+/* Conversation history, memory and settings */
+.ai-new-chat{width:100%;border:1px solid #e8e8e5;border-radius:8px;background:#fff;color:#222;padding:11px 12px;text-align:left;font:inherit;font-size:12px;cursor:pointer;margin:0 0 28px}
+.ai-new-chat:hover,.ai-thread-row:hover{background:#f7f7f5}
+.ai-new-chat span{padding-left:8px;font-weight:550}
+.ai-history-heading{font-size:9px;letter-spacing:1.3px;color:#999;font-weight:650;padding:22px 10px 9px}
+.ai-thread-list{display:flex;flex-direction:column;gap:3px;max-height:34vh;overflow:auto}
+.ai-thread-row{display:flex;align-items:center;border-radius:6px;padding:2px 4px 2px 9px;gap:3px}
+.ai-thread-row.selected{background:#f2f2f0}
+.ai-thread-row>button:first-child{flex:1;min-width:0;border:0;background:transparent;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#666;font:inherit;font-size:11px;padding:7px 0;cursor:pointer}
+.ai-thread-row.selected>button:first-child{color:#222}
+.ai-thread-delete{border:0;background:transparent;color:#aaa;font-size:16px;cursor:pointer;opacity:0;padding:2px 5px}
+.ai-thread-row:hover .ai-thread-delete{opacity:1}
+.ai-settings-panel{width:min(720px,calc(100% - 48px));margin:0 auto;padding:72px 0}
+.ai-settings-panel h1{font-size:36px;letter-spacing:-1.5px;font-weight:550;margin:12px 0}
+.ai-panel-intro{font-size:13px;line-height:1.7;color:#858580;max-width:580px;margin:0 0 32px}
+.ai-settings-panel label{display:block;font-size:12px;font-weight:600;margin-bottom:9px}
+.ai-settings-panel>textarea{width:100%;min-height:220px;border:1px solid #dededb;border-radius:10px;padding:14px;font:inherit;font-size:13px;line-height:1.6;outline:none;resize:vertical}
+.ai-settings-panel>textarea:focus{border-color:#999}
+.ai-panel-meta{font-size:10px;color:#999;text-align:right;margin-top:8px}
+.ai-panel-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.ai-panel-actions button{border:1px solid #e2e2df;background:white;border-radius:7px;padding:10px 14px;font:inherit;font-size:11px;cursor:pointer}
+.ai-panel-actions button.primary{background:#171717;color:white;border-color:#171717}
+.ai-setting-card{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:17px 0;border-bottom:1px solid #eee}
+.ai-setting-card strong{font-size:12px}.ai-setting-card p{font-size:11px;color:#888;margin:6px 0 0;line-height:1.5}
+.ai-setting-card>span{font-size:10px;color:#777;background:#f3f3f1;padding:6px 9px;border-radius:20px;white-space:nowrap}
+.ai-starters button strong{display:block;color:#333;font-size:12px;font-weight:600}
+.ai-starters button span{display:block;color:#999;font-size:10px;line-height:1.5;margin-top:7px}
+@media(max-width:700px){
+ .ai-new-chat{padding:10px 0;text-align:center;font-size:16px}.ai-new-chat span,.ai-history-heading,.ai-thread-list{display:none}
+ .ai-sidebar{overflow:hidden}
+ .ai-settings-panel{width:calc(100% - 28px);padding-top:42px}
+ .ai-settings-panel h1{font-size:30px}
+ .ai-setting-card{align-items:flex-start;flex-direction:column;gap:10px}
+}
