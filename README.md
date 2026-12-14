@@ -61,3 +61,21 @@ Copy `backend/.env.example` to `backend/.env` if you want to customise the API. 
 - Keep credentials server-side; never expose secrets in browser code.
 - Show users what the agent is doing and what it has access to.
 - Treat web pages and external content as untrusted input.
+
+
+## Authentication setup (Clerk)
+
+Arcnoids AI uses Clerk for phone-based sign-in and protected workspace/API routes.
+
+1. Create a Clerk application at https://dashboard.clerk.com/.
+2. In the Clerk dashboard, enable **Phone number** as a sign-in identifier and enable **Phone verification**. Enable SMS as the verification method. Disable email/password sign-in if you want the phone-only experience.
+3. In Clerk's domain settings, add the production domain: `arcnoid-ai.vercel.app`.
+4. In the Clerk API keys page, copy the publishable key and secret key.
+5. In Vercel → Arcnoids AI → Settings → Environment Variables, add:
+   - `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` (Production, Preview, Development)
+   - `CLERK_SECRET_KEY` (Production, Preview, Development)
+6. Redeploy the latest production deployment.
+
+Never paste secret keys into chat or commit them to Git. SMS delivery and phone verification availability/pricing depend on the Clerk plan and configured SMS settings.
+
+The app's `/workspace` page and `/api/chat` endpoint require a valid Clerk session. The homepage and `/sign-in` remain public.
