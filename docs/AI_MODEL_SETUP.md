@@ -7,7 +7,7 @@ The chat endpoint is `POST /api/chat`. Provider keys stay server-side and must n
 - `GEMINI_API_KEY`: Google AI Studio key.
 - `GEMINI_MODEL`: optional model override (default `gemini-2.5-flash`).
 - `OPENAI_API_KEY`: optional OpenAI key.
-- `OPENAI_MODEL`: optional model override (default `gpt-6-luna`).
+- `OPENAI_MODEL`: optional model override (default `gpt-5-mini`).
 
 If both keys exist, Arcnoids tries the preferred provider first and falls back to the other provider. Configure keys in Vercel Project Settings → Environment Variables, then redeploy. Never commit keys or paste them into source code.
 
