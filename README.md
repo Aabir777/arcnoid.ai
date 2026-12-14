@@ -6,22 +6,16 @@ This repository is the independent Arcnoids AI product. It is separate from the 
 
 ## Current milestone
 
-- Next.js workspace UI with a task composer and activity feed.
-- FastAPI backend with health and task endpoints.
-- Clear separation between queued tasks and actual execution. No fake AI responses or unattended computer access are enabled yet.
+- Next.js workspace UI connected to the FastAPI task API.
+- Task history loads from the backend and new instructions are submitted through the API.
+- FastAPI stores tasks in a local SQLite database at `backend/app/arcnoids.db` by default.
+- Queued tasks are saved, but are not executed by an AI agent yet. No fake AI responses or unattended computer access are enabled.
 
 ## Run locally
 
-### Web app
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:3000.
-
 ### API
+
+From the repository root:
 
 ```bash
 cd backend
@@ -34,14 +28,32 @@ uvicorn app.main:app --reload --port 8000
 
 API health: http://localhost:8000/health
 
+### Web app
+
+In a second terminal, from the repository root:
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The web app uses `http://localhost:8000` by default. To use another API host, create `.env.local` in the repository root:
+
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+### Backend configuration
+
+Copy `backend/.env.example` to `backend/.env` if you want to customise the API. The default SQLite database is created automatically. Set `DATABASE_PATH` to change its location and `CORS_ORIGINS` to a comma-separated list of allowed frontend origins.
+
 ## Product roadmap
 
-1. Connect the workspace UI to the API.
-2. Add authentication and PostgreSQL persistence.
-3. Add model-provider configuration and streaming conversations.
-4. Build explicit, user-controlled long-term memory.
-5. Add an agent runtime with tool permissions and an audit log.
-6. Add isolated browser automation with approval gates for sensitive actions.
+1. Add authentication and move persistent data to PostgreSQL.
+2. Add model-provider configuration and streaming conversations.
+3. Build explicit, user-controlled long-term memory.
+4. Add an agent runtime with tool permissions and an audit log.
+5. Add isolated browser automation with approval gates for sensitive actions.
 
 ## Safety principles
 
