@@ -16,7 +16,8 @@ type Task = {
   time: string;
 };
 
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+const STORAGE_KEY = "arcnoids-ai-tasks";
 const starters = [
   "Research the latest updates on a project",
   "Organise my priorities for today",
@@ -47,15 +48,32 @@ function mapTask(task: ApiTask): Task {
   };
 }
 
+function readLocalTasks(): Task[] {
+  try {
+    const saved = window.localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) as Task[] : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function Home() {
   const [prompt, setPrompt] = useState("");
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [notice, setNotice] = useState("Connect to your workspace API to get started.");
+  const [notice, setNotice] = useState("Your personal workspace is ready.");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [apiOnline, setApiOnline] = useState(false);
 
   const loadTasks = useCallback(async () => {
+    if (!API_URL) {
+      setTasks(readLocalTasks());
+      setApiOnline(false);
+      setNotice("Browser workspace is ready. Tasks are saved on this device.");
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await fetch(`${API_URL}/api/tasks`, { cache: "no-store" });
       if (!response.ok) throw new Error("The workspace API returned an error.");
@@ -65,7 +83,8 @@ export default function Home() {
       setNotice("Your tasks are synced with the Arcnoids workspace.");
     } catch {
       setApiOnline(false);
-      setNotice("Can't reach the API. Start the FastAPI server and try again.");
+      setTasks(readLocalTasks());
+      setNotice("The cloud API is unavailable. Showing tasks saved on this device.");
     } finally {
       setLoading(false);
     }
@@ -81,21 +100,34 @@ export default function Home() {
     if (!instruction || submitting) return;
 
     setSubmitting(true);
-    setNotice("Saving your task...");
+    setNotice("Adding your task...");
     try {
-      const response = await fetch(`${API_URL}/api/tasks`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ instruction }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.detail || "Couldn't save this task.");
+      if (API_URL) {
+        const response = await fetch(`${API_URL}/api/tasks`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ instruction }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Couldn't save this task.");
+        const nextTasks = [mapTask(data.task), ...tasks];
+        setTasks(nextTasks);
+        setApiOnline(true);
+        setNotice("Task saved to your Arcnoids workspace. AI execution is not enabled yet.");
+      } else {
+        const task: Task = {
+          id: window.crypto.randomUUID(),
+          title: instruction,
+          status: "Queued",
+          time: formatTime(new Date().toISOString()),
+        };
+        const nextTasks = [task, ...tasks];
+        setTasks(nextTasks);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks));
+        setApiOnline(false);
+        setNotice("Task added. It's saved in this browser; AI execution is coming next.");
       }
-      setTasks(current => [mapTask(data.task), ...current]);
       setPrompt("");
-      setApiOnline(true);
-      setNotice("Task saved. Arcnoids AI execution is the next milestone.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Couldn't save this task.");
     } finally {
@@ -116,7 +148,7 @@ export default function Home() {
       </aside>
 
       <section className="main">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-actions"><span className="status-dot" /> {apiOnline ? "API connected" : "API offline"} <span className="top-avatar">A</span></div></header>
+        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-actions"><span className="status-dot" /> {API_URL ? (apiOnline ? "API connected" : "API offline") : "Browser workspace"} <span className="top-avatar">A</span></div></header>
         <div className="content">
           <div className="welcome-row"><div><div className="eyebrow">YOUR PERSONAL AI OPERATOR</div><h1>Make room for<br/><em>what matters.</em></h1><p className="subhead">Think out loud. Hand off the busywork. Arcnoids is here to help you move things forward.</p></div><div className="orb-wrap"><div className="orb"><div className="orb-core">a</div></div><span className="orb-caption">ALWAYS LEARNING <i /></span></div></div>
 
@@ -126,7 +158,7 @@ export default function Home() {
           <div className="activity-card">
             {loading ? <div className="task-row"><div className="task-info"><strong>Loading your activity...</strong></div></div> :
               tasks.length === 0 ? <div className="task-row"><div className="task-info"><strong>No tasks yet</strong><small>Give Arcnoids your first instruction above.</small></div></div> :
-              tasks.map(task=><div className="task-row" key={task.id}><div className="task-icon">{task.status==="Completed"?"✓":"↗"}</div><div className="task-info"><strong>{task.title}</strong><small>{task.time}</small></div><span className={"task-status "+task.status.toLowerCase().replace(" ","-")}>{task.status}</span></div>)
+              tasks.map(task=><div className="task-row" key={task.id}><div className="task-icon">{task.status==="Completed"?"✓":"↗"}</div><div className="task-info"><strong>{task.title}</strong><small>{task.time}</small></div><span className={"task-status "+task.status.toLowerCase().replace(" ", "-")}>{task.status}</span></div>)
             }
           </div>
           <div className="notice"><span>✳</span>{notice}<button type="button" onClick={() => { setLoading(true); void loadTasks(); }}>Refresh</button></div>
