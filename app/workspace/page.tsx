@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Thread = { id: string; title: string; updatedAt: number; messages: Message[] };
-type ChatResult = { answer?: string; provider?: string; model?: string; error?: string };
+type ChatResult = { answer?: string; provider?: string; model?: string; error?: string; activities?: { kind: string; label: string }[] };
 
 const THREADS_KEY = "arcnoids.ai.threads.v1";
 const MEMORY_KEY = "arcnoids.ai.memory.v1";
@@ -104,7 +104,7 @@ export default function Workspace() {
       if (!data.answer) throw new Error("The assistant returned an empty response.");
       updateActiveMessages([...nextMessages, { role: "assistant", content: data.answer }]);
       setProvider(data.provider ? `${data.provider} · ${data.model || "model"}` : "AI connected");
-      setNotice("Response ready. External actions are not connected yet.");
+      setNotice(data.activities?.length ? `Completed: ${data.activities.map((item) => item.label).join(" · ")}. Private app actions are not connected yet.` : "Response ready. Public web research and sandboxed calculations are available; private app actions are not connected yet.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Something went wrong.";
       setNotice(message);
