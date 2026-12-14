@@ -1,168 +1,103 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 
-type ApiTask = {
-  id: string;
-  instruction: string;
-  status: string;
-  created_at: string;
-};
+type Message = { role: "user" | "assistant"; content: string };
+type ChatResult = { answer?: string; provider?: string; model?: string; error?: string };
 
-type Task = {
-  id: string;
-  title: string;
-  status: "Queued" | "Needs approval" | "Completed";
-  time: string;
-};
-
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
-const STORAGE_KEY = "arcnoids-ai-tasks";
 const starters = [
-  "Research the latest updates on a project",
-  "Organise my priorities for today",
-  "Draft a thoughtful follow-up email",
+  "Help me plan my priorities for today.",
+  "Research a new idea and explain the opportunity.",
+  "Draft a professional follow-up email.",
 ];
 
-function formatTime(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Recently";
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
-
-function mapTask(task: ApiTask): Task {
-  const status = task.status === "completed"
-    ? "Completed"
-    : task.status === "needs_approval"
-      ? "Needs approval"
-      : "Queued";
-
-  return {
-    id: task.id,
-    title: task.instruction,
-    status,
-    time: formatTime(task.created_at),
-  };
-}
-
-function readLocalTasks(): Task[] {
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) as Task[] : [];
-  } catch {
-    return [];
-  }
-}
-
-export default function Home() {
+export default function Workspace() {
+  const [messages, setMessages] = useState<Message[]>([]);
   const [prompt, setPrompt] = useState("");
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [notice, setNotice] = useState("Your personal workspace is ready.");
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [apiOnline, setApiOnline] = useState(false);
-
-  const loadTasks = useCallback(async () => {
-    if (!API_URL) {
-      setTasks(readLocalTasks());
-      setApiOnline(false);
-      setNotice("Browser workspace is ready. Tasks are saved on this device.");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const response = await fetch(`${API_URL}/api/tasks`, { cache: "no-store" });
-      if (!response.ok) throw new Error("The workspace API returned an error.");
-      const data: { tasks: ApiTask[] } = await response.json();
-      setTasks(data.tasks.map(mapTask));
-      setApiOnline(true);
-      setNotice("Your tasks are synced with the Arcnoids workspace.");
-    } catch {
-      setApiOnline(false);
-      setTasks(readLocalTasks());
-      setNotice("The cloud API is unavailable. Showing tasks saved on this device.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const [loading, setLoading] = useState(false);
+  const [provider, setProvider] = useState("");
+  const [notice, setNotice] = useState("Your conversations stay in this browser session for now.");
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    void loadTasks();
-  }, [loadTasks]);
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, loading]);
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const instruction = prompt.trim();
-    if (!instruction || submitting) return;
-
-    setSubmitting(true);
-    setNotice("Adding your task...");
+  async function sendMessage(event?: FormEvent, text?: string) {
+    event?.preventDefault();
+    const content = (text ?? prompt).trim();
+    if (!content || loading) return;
+    const nextMessages: Message[] = [...messages, { role: "user", content }];
+    setMessages(nextMessages);
+    setPrompt("");
+    setLoading(true);
+    setNotice("Arcnoids is thinking...");
     try {
-      if (API_URL) {
-        const response = await fetch(`${API_URL}/api/tasks`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ instruction }),
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "Couldn't save this task.");
-        const nextTasks = [mapTask(data.task), ...tasks];
-        setTasks(nextTasks);
-        setApiOnline(true);
-        setNotice("Task saved to your Arcnoids workspace. AI execution is not enabled yet.");
-      } else {
-        const task: Task = {
-          id: window.crypto.randomUUID(),
-          title: instruction,
-          status: "Queued",
-          time: formatTime(new Date().toISOString()),
-        };
-        const nextTasks = [task, ...tasks];
-        setTasks(nextTasks);
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTasks));
-        setApiOnline(false);
-        setNotice("Task added. It's saved in this browser; AI execution is coming next.");
-      }
-      setPrompt("");
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: nextMessages.slice(-30) }),
+      });
+      const data: ChatResult = await response.json();
+      if (!response.ok) throw new Error(data.error || "The assistant couldn't respond.");
+      if (!data.answer) throw new Error("The assistant returned an empty response.");
+      setMessages([...nextMessages, { role: "assistant", content: data.answer }]);
+      setProvider(data.provider ? `${data.provider} · ${data.model || "model"}` : "AI connected");
+      setNotice("Reply generated. Arcnoids has not taken any external action.");
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Couldn't save this task.");
+      const message = error instanceof Error ? error.message : "Something went wrong.";
+      setNotice(message);
+      setMessages([...nextMessages, { role: "assistant", content: message }]);
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   }
 
   return (
-    <main className="shell">
-      <aside className="sidebar">
-        <a className="brand" href="#"><span className="brand-mark">a</span><span>arcnoids<span className="brand-ai">.ai</span></span></a>
-        <div className="workspace-label">WORKSPACE</div>
-        <button className="nav-item active"><span>◫</span> Overview</button>
-        <button className="nav-item" onClick={() => setNotice("Your saved task history is shown in Activity below.")}><span>↗</span> Activity</button>
-        <button className="nav-item" onClick={() => setNotice("Memory controls are part of a future build milestone.")}><span>◉</span> Memory</button>
-        <button className="nav-item" onClick={() => setNotice("Integrations will be configured in a future build milestone.")}><span>⌘</span> Integrations</button>
-        <div className="sidebar-bottom"><div className="avatar">A</div><div><strong>Your workspace</strong><small>Personal account</small></div><span className="more">···</span></div>
+    <main className="ai-workspace">
+      <aside className="ai-sidebar">
+        <a className="ai-brand" href="/"><span className="ai-brand-mark">a</span>arcnoids<span>.ai</span></a>
+        <div className="ai-nav-label">WORKSPACE</div>
+        <a className="ai-nav active" href="/workspace">◫ <span>Assistant</span></a>
+        <button className="ai-nav" onClick={() => setNotice("Conversation history and activity tracking are coming in a later milestone.")}>↗ <span>Activity</span></button>
+        <button className="ai-nav" onClick={() => setNotice("Persistent personal memory is not enabled yet.")}>◉ <span>Memory</span></button>
+        <button className="ai-nav" onClick={() => setNotice("External integrations are not connected yet.")}>⌘ <span>Integrations</span></button>
+        <div className="ai-sidebar-bottom"><div className="ai-avatar">A</div><div><strong>Personal workspace</strong><small>Arcnoids AI</small></div></div>
       </aside>
 
-      <section className="main">
-        <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> Overview</div><div className="top-actions"><span className="status-dot" /> {API_URL ? (apiOnline ? "API connected" : "API offline") : "Browser workspace"} <span className="top-avatar">A</span></div></header>
-        <div className="content">
-          <div className="welcome-row"><div><div className="eyebrow">YOUR PERSONAL AI OPERATOR</div><h1>Make room for<br/><em>what matters.</em></h1><p className="subhead">Think out loud. Hand off the busywork. Arcnoids is here to help you move things forward.</p></div><div className="orb-wrap"><div className="orb"><div className="orb-core">a</div></div><span className="orb-caption">ALWAYS LEARNING <i /></span></div></div>
-
-          <section className="composer-card"><div className="composer-top"><span className="spark">✳</span><div><strong>What can I take off your plate?</strong><p>Give Arcnoids a task or just start with a thought.</p></div><span className="model-pill"><i/> Workspace</span></div><form onSubmit={submit}><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Tell Arcnoids what you need..." rows={3}/><div className="composer-footer"><span className="hint">↵ Submit a task</span><button className="send" type="submit" disabled={!prompt.trim() || submitting}>{submitting ? "Saving..." : "Add task"} <span>↗</span></button></div></form><div className="suggestions">{starters.map(s=><button key={s} onClick={()=>setPrompt(s)}>{s}<span>↗</span></button>)}</div></section>
-
-          <div className="section-heading"><div><div className="eyebrow">YOUR WORK, IN MOTION</div><h2>Activity</h2></div><span className="count">{tasks.length} ITEMS</span></div>
-          <div className="activity-card">
-            {loading ? <div className="task-row"><div className="task-info"><strong>Loading your activity...</strong></div></div> :
-              tasks.length === 0 ? <div className="task-row"><div className="task-info"><strong>No tasks yet</strong><small>Give Arcnoids your first instruction above.</small></div></div> :
-              tasks.map(task=><div className="task-row" key={task.id}><div className="task-icon">{task.status==="Completed"?"✓":"↗"}</div><div className="task-info"><strong>{task.title}</strong><small>{task.time}</small></div><span className={"task-status "+task.status.toLowerCase().replace(" ", "-")}>{task.status}</span></div>)
-            }
+      <section className="ai-main">
+        <header className="ai-topbar"><span>Workspace <i>/</i> Assistant</span><div><span className="ai-live-dot" /> {provider || "Model connection pending"}</div></header>
+        <div className="ai-chat-layout">
+          <div className="ai-chat-heading">
+            <div className="ai-eyebrow">YOUR PERSONAL AI OPERATOR</div>
+            <h1>What’s on your mind?</h1>
+            <p>Think out loud. Ask questions. Work through the things that matter.</p>
           </div>
-          <div className="notice"><span>✳</span>{notice}<button type="button" onClick={() => { setLoading(true); void loadTasks(); }}>Refresh</button></div>
-          <footer>ARCNOIDS AI <span>·</span> BUILT TO WORK WITH YOU</footer>
+
+          <div className="ai-messages">
+            {messages.length === 0 ? (
+              <div className="ai-empty">
+                <div className="ai-empty-mark">a</div>
+                <h2>How can I help?</h2>
+                <p>Start with a task, a question, or an idea.</p>
+                <div className="ai-starters">{starters.map((item) => <button key={item} onClick={() => void sendMessage(undefined, item)}>{item}<span>↗</span></button>)}</div>
+              </div>
+            ) : messages.map((message, index) => (
+              <article className={`ai-message ${message.role}`} key={index}>
+                <div className="ai-message-avatar">{message.role === "assistant" ? "a" : "You"}</div>
+                <div className="ai-message-body"><div className="ai-message-name">{message.role === "assistant" ? "Arcnoids" : "You"}</div><p>{message.content}</p></div>
+              </article>
+            ))}
+            {loading && <div className="ai-thinking"><span /><span /><span /> <small>Arcnoids is thinking</small></div>}
+            <div ref={bottomRef} />
+          </div>
+
+          <form className="ai-composer" onSubmit={(event) => void sendMessage(event)}>
+            <textarea value={prompt} onChange={(event) => setPrompt(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void sendMessage(undefined); } }} placeholder="Message Arcnoids..." rows={2} maxLength={12000} />
+            <div className="ai-composer-bottom"><span>Enter to send · Shift + Enter for a new line</span><button type="submit" disabled={!prompt.trim() || loading}>{loading ? "Thinking..." : "Send"} <b>↗</b></button></div>
+          </form>
+          <div className="ai-notice"><span>✳</span>{notice}</div>
+          <footer className="ai-disclaimer">Arcnoids can make mistakes. Check important information. External actions and long-term memory are not enabled yet.</footer>
         </div>
       </section>
     </main>
