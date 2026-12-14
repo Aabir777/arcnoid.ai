@@ -14,7 +14,7 @@ function PaymentPreview() {
 }
 export default function Home() {
  return <main className="instinct-clone">
-  <header className="ic-nav"><Link href="/" className="ic-brand"><span className="ic-mark">a</span> arcnoids</Link><Link href="/workspace" className="ic-login">Log in</Link></header>
+  <header className="ic-nav"><Link href="/" className="ic-brand"><span className="ic-mark">a</span> arcnoids</Link><Link href="/sign-in" className="ic-login">Log in</Link></header>
   <div className="ic-container">
    <section className="ic-section ic-first"><div className="ic-copy"><h1>A personal assistant that understands what’s important to you.</h1><h2>Hand off the things on your to-do list</h2><p>Ask Arcnoids to book a table, find a flight home, or sort out and pay this month’s bills. It can even plan a trip with your friends, from picking dates to booking the stay.</p></div><MessagePreview/></section>
    <section className="ic-section"><div className="ic-copy"><p>Just text Arcnoids what needs to move. It can reschedule appointments, update your plans and keep everything organised for you.</p></div><FlightPreview/></section>
@@ -22,6 +22,6 @@ export default function Home() {
    <section className="ic-section"><div className="ic-copy"><h2>Private and secure by design</h2><p>Your information stays yours. Arcnoids only sees what you connect, checks with you before sensitive actions, and lets you control its access.</p></div><PaymentPreview/></section>
    <section className="ic-section ic-last"><div className="ic-copy"><h2>Works with everything you already use</h2><p>Arcnoids connects to your email, calendar, documents and the apps you already use. Connect once and stay in control of what it can see and do.</p></div><div className="ic-integrations"><span>Mail</span><span>Calendar</span><span>Messages</span><span>Documents</span><span>More apps</span></div></section>
   </div>
-  <footer className="ic-footer"><Link href="/" className="ic-brand"><span className="ic-mark">a</span> arcnoids</Link><Link href="/workspace">Log in</Link><small>© 2026 Arcnoids AI</small></footer>
+  <footer className="ic-footer"><Link href="/" className="ic-brand"><span className="ic-mark">a</span> arcnoids</Link><Link href="/sign-in">Log in</Link><small>© 2026 Arcnoids AI</small></footer>
  </main>
 }
