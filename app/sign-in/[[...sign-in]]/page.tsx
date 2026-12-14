@@ -16,10 +16,6 @@ export default function SignInPage() {
           forceRedirectUrl="/workspace"
           signUpForceRedirectUrl="/workspace"
           appearance={{
-            layout: {
-              socialButtonsPlacement: "bottom",
-              showOptionalFields: false,
-            },
             variables: {
               colorPrimary: "#171717",
               colorBackground: "#ffffff",
