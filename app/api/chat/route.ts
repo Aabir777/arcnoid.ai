@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    const accessToken = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+    const authorization = request.headers.get("authorization") || "";\n    const accessToken = authorization.toLowerCase().startsWith("bearer ") ? authorization.slice(7).trim() : "";
     if (!supabaseUrl || !supabaseAnonKey) {
       return NextResponse.json({ error: "Authentication is not configured. Add the Supabase URL and anon key in Vercel." }, { status: 503 });
     }
