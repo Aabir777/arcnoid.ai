@@ -95,6 +95,18 @@ async function askGemini(messages: ChatMessage[], memory: string) {
 
 export async function POST(request: NextRequest) {
   try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const accessToken = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+    if (!supabaseUrl || !supabaseAnonKey) {
+      return NextResponse.json({ error: "Authentication is not configured. Add the Supabase URL and anon key in Vercel." }, { status: 503 });
+    }
+    if (!accessToken) return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
+    const authCheck = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${accessToken}` },
+      cache: "no-store",
+    });
+    if (!authCheck.ok) return NextResponse.json({ error: "Your session is invalid or expired. Please sign in again." }, { status: 401 });
     const body = await request.json();
     const messages = body?.messages as ChatMessage[];
     const memory = typeof body?.memory === "string" ? body.memory.slice(0, 6000) : "";
