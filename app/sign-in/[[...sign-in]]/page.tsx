@@ -45,7 +45,11 @@ export default function SignInPage() {
     setBusy(true);
     const { error: authError } = await client.auth.signInWithOtp({
       email: normalizedEmail,
-      options: { shouldCreateUser: true },
+      options: {
+        shouldCreateUser: true,
+        // Keep any email action links on the deployed app, never localhost.
+        emailRedirectTo: `${window.location.origin}/sign-in`,
+      },
     });
     setBusy(false);
     if (authError) {
