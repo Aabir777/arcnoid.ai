@@ -12,10 +12,11 @@ function getSupabase() {
   return supabase;
 }
 
+const APP_URL = "https://arcnoid-ai.vercel.app";
+
 export default function SignInPage() {
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -26,9 +27,13 @@ export default function SignInPage() {
     client.auth.getSession().then(({ data }) => {
       if (data.session) window.location.replace("/workspace");
     });
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      if (session) window.location.replace("/workspace");
+    });
+    return () => listener.subscription.unsubscribe();
   }, []);
 
-  async function sendCode(event: FormEvent) {
+  async function sendLink(event: FormEvent) {
     event.preventDefault();
     setError("");
     setInfo("");
@@ -38,7 +43,7 @@ export default function SignInPage() {
       return;
     }
     const normalizedEmail = email.trim().toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+    if (!/^\\S+@\\S+\\.\\S+$/.test(normalizedEmail)) {
       setError("Enter a valid email address.");
       return;
     }
@@ -47,8 +52,7 @@ export default function SignInPage() {
       email: normalizedEmail,
       options: {
         shouldCreateUser: true,
-        // Keep any email action links on the deployed app, never localhost.
-        emailRedirectTo: `${window.location.origin}/sign-in`,
+        emailRedirectTo: `${APP_URL}/sign-in`,
       },
     });
     setBusy(false);
@@ -56,27 +60,8 @@ export default function SignInPage() {
       setError(authError.message);
       return;
     }
-    setStep("code");
-    setInfo(`A sign-in code has been sent to ${normalizedEmail}.`);
-  }
-
-  async function verifyCode(event: FormEvent) {
-    event.preventDefault();
-    setError("");
-    const client = getSupabase();
-    if (!client) return setError("Email login is not configured yet.");
-    setBusy(true);
-    const { error: authError } = await client.auth.verifyOtp({
-      email: email.trim().toLowerCase(),
-      token: code.trim(),
-      type: "email",
-    });
-    setBusy(false);
-    if (authError) {
-      setError(authError.message);
-      return;
-    }
-    window.location.replace("/workspace");
+    setSent(true);
+    setInfo(`A secure sign-in link has been sent to ${normalizedEmail}. Open that email on this device to finish signing in.`);
   }
 
   return (
@@ -89,42 +74,27 @@ export default function SignInPage() {
       </div>
       <section className="auth-content">
         <div className="auth-setup">
-          <h1>{step === "email" ? "Your AI workspace awaits." : "Check your inbox."}</h1>
-          <p>{step === "email"
-            ? "Enter your email address to continue. We'll send you a one-time sign-in code."
-            : `Enter the verification code sent to ${email.trim().toLowerCase()}.`}</p>
-          <form onSubmit={step === "email" ? sendCode : verifyCode}>
-            {step === "email" ? (
-              <input
-                type="email"
-                autoComplete="email"
-                inputMode="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                className="auth-email-input"
-              />
-            ) : (
-              <input
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                required
-                minLength={6}
-                maxLength={8}
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-                placeholder="Enter verification code"
-                className="auth-email-input"
-              />
-            )}
+          <h1>{sent ? "Check your inbox." : "Your AI workspace awaits."}</h1>
+          <p>{sent
+            ? "Use the secure sign-in link in your email. You don't need to enter a code."
+            : "Enter your email address and we'll send you a secure one-time sign-in link."}</p>
+          <form onSubmit={sendLink}>
+            <input
+              type="email"
+              autoComplete="email"
+              inputMode="email"
+              required
+              value={email}
+              onChange={(event) => { setEmail(event.target.value); setSent(false); setInfo(""); }}
+              placeholder="you@example.com"
+              className="auth-email-input"
+            />
             <button className="auth-submit" type="submit" disabled={busy}>
-              {busy ? "Please wait..." : step === "email" ? "Continue with email" : "Verify and continue"}
+              {busy ? "Sending link..." : sent ? "Send another link" : "Continue with email"}
             </button>
           </form>
           {info && <p role="status">{info}</p>}
           {error && <p role="alert" className="auth-error">{error}</p>}
-          {step === "code" && <button className="auth-back" type="button" onClick={() => { setStep("email"); setCode(""); setInfo(""); setError(""); }}>Change email address</button>}
         </div>
       </section>
       <p className="auth-legal">By continuing, you agree to Arcnoids AI’s Terms and Privacy Policy.</p>
