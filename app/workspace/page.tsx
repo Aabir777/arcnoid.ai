@@ -9,7 +9,7 @@ type ChatResult = { answer?: string; provider?: string; model?: string; error?: 
 
 const THREADS_KEY = "arcnoids.ai.threads.v1";
 const MEMORY_KEY = "arcnoids.ai.memory.v1";
-const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "https://example.supabase.co", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "missing-key");
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "https://example.supabase.co", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "missing-key");
 const starters = [
   { title: "Plan my day", prompt: "Help me plan my priorities for today. Ask me what you need to know." },
   { title: "Research an idea", prompt: "Help me research a business idea. Structure the opportunity, users, risks and first steps." },
