@@ -98,7 +98,7 @@ export default function Workspace() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages.slice(-24), memory }),
+        body: JSON.stringify({ messages: nextMessages.slice(-24), memory, conversationId: activeId }),
       });
       const data: ChatResult = await response.json();
       if (!response.ok) throw new Error(data.error || "The assistant couldn't respond.");
