@@ -100,3 +100,53 @@ def create_task(payload: TaskCreate):
             (task["id"], task["instruction"], task["status"], task["created_at"]),
         )
     return {"task": task, "message": "Task saved. AI execution is not enabled yet."}
+
+
+class AgentChat(BaseModel):
+    message: str = Field(min_length=1, max_length=12000)
+    source: str | None = None
+    conversation_id: str | None = None
+    context: dict[str, str] | None = None
+
+
+@app.post("/chat")
+def agent_chat(payload: AgentChat):
+    """Maritime agent chat contract. Model credentials are injected as env vars."""
+    message = payload.message.strip()
+    if not message:
+        raise HTTPException(status_code=422, detail="Message cannot be empty.")
+
+    if not os.getenv("OPENAI_API_KEY") or not os.getenv("OPENAI_BASE_URL"):
+        raise HTTPException(
+            status_code=503,
+            detail="Model access is not configured. Enable 'Use Maritime LLM' in this agent's Env tab, then restart it.",
+        )
+
+    try:
+        from openai import OpenAI
+
+        client = OpenAI(timeout=25.0, max_retries=0)
+        result = client.chat.completions.create(
+            model=os.getenv("OPENAI_MODEL", "gpt-5.4"),
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are Arcnoid AI, a helpful personal AI assistant. "
+                        "Be clear about what you can and cannot do. Do not claim to have "
+                        "performed external actions unless a connected tool confirms success. "
+                        "Ask for approval before consequential actions."
+                    ),
+                },
+                {"role": "user", "content": message},
+            ],
+        )
+        answer = result.choices[0].message.content
+        if not answer:
+            raise HTTPException(status_code=502, detail="The model returned an empty response.")
+        return {"response": answer}
+    except HTTPException:
+        raise
+    except Exception:
+        # Do not leak provider credentials or raw upstream errors to callers.
+        raise HTTPException(status_code=502, detail="The AI provider request failed. Check the agent logs and model configuration.")
