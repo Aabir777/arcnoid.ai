@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
 
 type Message = { role: "user" | "assistant"; content: string };
 type Thread = { id: string; title: string; updatedAt: number; messages: Message[] };
@@ -8,6 +9,7 @@ type ChatResult = { answer?: string; provider?: string; model?: string; error?: 
 
 const THREADS_KEY = "arcnoids.ai.threads.v1";
 const MEMORY_KEY = "arcnoids.ai.memory.v1";
+const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL || "https://example.supabase.co", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "missing-key");
 const starters = [
   { title: "Plan my day", prompt: "Help me plan my priorities for today. Ask me what you need to know." },
   { title: "Research an idea", prompt: "Help me research a business idea. Structure the opportunity, users, risks and first steps." },
@@ -142,7 +144,7 @@ export default function Workspace() {
             </div>
           ))}
         </div>
-        <div className="ai-sidebar-bottom"><div className="ai-avatar">A</div><div><strong>Personal workspace</strong><small>Arcnoids AI · Preview</small></div></div>
+        <div className="ai-sidebar-bottom"><div className="ai-avatar">A</div><div><strong>Personal workspace</strong><small>Arcnoids AI · Preview</small></div><button onClick={async () => { await supabase.auth.signOut(); window.location.replace("/sign-in"); }}>Sign out</button></div>
       </aside>
 
       <section className="ai-main">
