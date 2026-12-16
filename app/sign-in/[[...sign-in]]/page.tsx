@@ -13,9 +13,9 @@ function getSupabase() {
 }
 
 export default function SignInPage() {
-  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
-  const [step, setStep] = useState<"email" | "code">("email");
+  const [step, setStep] = useState<"phone" | "code">("phone");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
@@ -28,18 +28,26 @@ export default function SignInPage() {
     });
   }, []);
 
+  const normalizedPhone = phone.trim().startsWith("+")
+    ? phone.trim().replace(/[^+\\d]/g, "")
+    : `+91${phone.trim().replace(/\\D/g, "")}`;
+
   async function sendCode(event: FormEvent) {
     event.preventDefault();
     setError("");
     setInfo("");
     const client = getSupabase();
     if (!client) {
-      setError("Authentication setup is incomplete. Add the Supabase project URL and anon key to Vercel.");
+      setError("Phone login is not configured yet. Please try again later.");
+      return;
+    }
+    if (normalizedPhone.length < 9 || normalizedPhone.length > 16) {
+      setError("Enter a valid phone number with country code.");
       return;
     }
     setBusy(true);
     const { error: authError } = await client.auth.signInWithOtp({
-      email: email.trim(),
+      phone: normalizedPhone,
       options: { shouldCreateUser: true },
     });
     setBusy(false);
@@ -48,19 +56,19 @@ export default function SignInPage() {
       return;
     }
     setStep("code");
-    setInfo("A one-time code has been sent to your email. Check your inbox and spam folder.");
+    setInfo(`A verification code has been sent to ${normalizedPhone} by SMS.`);
   }
 
   async function verifyCode(event: FormEvent) {
     event.preventDefault();
     setError("");
     const client = getSupabase();
-    if (!client) return setError("Supabase is not configured yet.");
+    if (!client) return setError("Phone login is not configured yet.");
     setBusy(true);
     const { error: authError } = await client.auth.verifyOtp({
-      email: email.trim(),
+      phone: normalizedPhone,
       token: code.trim(),
-      type: "email",
+      type: "sms",
     });
     setBusy(false);
     if (authError) {
@@ -80,19 +88,20 @@ export default function SignInPage() {
       </div>
       <section className="auth-content">
         <div className="auth-setup">
-          <h1>{step === "email" ? "Your AI workspace awaits." : "Check your email."}</h1>
-          <p>{step === "email"
-            ? "Enter your email. We'll send you a one-time sign-in code. New users are registered automatically."
-            : `Enter the 6-digit code sent to ${email}.`}</p>
-          <form onSubmit={step === "email" ? sendCode : verifyCode}>
-            {step === "email" ? (
+          <h1>{step === "phone" ? "Your AI workspace awaits." : "Verify your number."}</h1>
+          <p>{step === "phone"
+            ? "Enter your phone number to continue. We'll send you a one-time verification code."
+            : `Enter the verification code sent to ${normalizedPhone}.`}</p>
+          <form onSubmit={step === "phone" ? sendCode : verifyCode}>
+            {step === "phone" ? (
               <input
-                type="email"
-                autoComplete="email"
+                type="tel"
+                autoComplete="tel"
+                inputMode="tel"
                 required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                placeholder="+91 98765 43210"
                 className="auth-email-input"
               />
             ) : (
@@ -103,18 +112,18 @@ export default function SignInPage() {
                 minLength={6}
                 maxLength={8}
                 value={code}
-                onChange={(event) => setCode(event.target.value)}
+                onChange={(event) => setCode(event.target.value.replace(/\\D/g, ""))}
                 placeholder="Enter verification code"
                 className="auth-email-input"
               />
             )}
             <button className="auth-submit" type="submit" disabled={busy}>
-              {busy ? "Please wait..." : step === "email" ? "Send login code" : "Verify and continue"}
+              {busy ? "Please wait..." : step === "phone" ? "Continue with phone" : "Verify and continue"}
             </button>
           </form>
           {info && <p role="status">{info}</p>}
           {error && <p role="alert" className="auth-error">{error}</p>}
-          {step === "code" && <button className="auth-back" type="button" onClick={() => { setStep("email"); setCode(""); setInfo(""); setError(""); }}>Use a different email</button>}
+          {step === "code" && <button className="auth-back" type="button" onClick={() => { setStep("phone"); setCode(""); setInfo(""); setError(""); }}>Change phone number</button>}
         </div>
       </section>
       <p className="auth-legal">By continuing, you agree to Arcnoids AI’s Terms and Privacy Policy.</p>
