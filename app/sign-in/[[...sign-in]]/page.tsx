@@ -41,7 +41,7 @@ export default function SignInPage() {
       return;
     }
     const normalizedEmail = email.trim().toLowerCase();
-    if (!/^\\S+@\\S+\\.\\S+$/.test(normalizedEmail)) {
+    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
       setError("Enter a valid email address.");
       return;
     }
