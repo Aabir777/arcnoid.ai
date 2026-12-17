@@ -128,7 +128,7 @@ def agent_chat(payload: AgentChat):
     try:
         from openai import OpenAI
 
-        client = OpenAI(timeout=25.0, max_retries=0)
+        client = OpenAI(\n            api_key=os.environ["OPENAI_API_KEY"],\n            base_url=os.environ["OPENAI_BASE_URL"].rstrip("/") + "/",\n            timeout=25.0,\n            max_retries=0,\n        )
         result = client.chat.completions.create(
             model=os.getenv("OPENAI_MODEL", "gpt-5.4"),
             messages=[
