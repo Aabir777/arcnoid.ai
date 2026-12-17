@@ -1,3 +1,4 @@
+import logging
 import os
 import sqlite3
 from contextlib import contextmanager
@@ -8,6 +9,8 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+logger = logging.getLogger("arcnoids.ai")
 
 APP_DIR = Path(__file__).resolve().parent
 DB_PATH = Path(os.getenv("DATABASE_PATH", str(APP_DIR / "arcnoids.db")))
@@ -147,6 +150,7 @@ def agent_chat(payload: AgentChat):
         return {"response": answer}
     except HTTPException:
         raise
-    except Exception:
-        # Do not leak provider credentials or raw upstream errors to callers.
+    except Exception as exc:
+        # Keep provider details in agent logs, never expose credentials to the browser.
+        logger.exception("AI provider request failed (%s)", type(exc).__name__)
         raise HTTPException(status_code=502, detail="The AI provider request failed. Check the agent logs and model configuration.")
