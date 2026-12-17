@@ -151,6 +151,49 @@ def agent_chat(payload: AgentChat):
     except HTTPException:
         raise
     except Exception as exc:
-        # Keep provider details in agent logs, never expose credentials to the browser.
-        logger.exception("AI provider request failed (%s)", type(exc).__name__)
-        raise HTTPException(status_code=502, detail="The AI provider request failed. Check the agent logs and model configuration.")
+        # Log provider diagnostics server-side, but never expose credentials to the browser.
+        status_code = getattr(exc, "status_code", None)
+        provider_message = None
+
+        # OpenAI SDK APIStatusError exposes the parsed response body in .body.
+        body = getattr(exc, "body", None)
+        if isinstance(body, dict):
+            error_data = body.get("error", body)
+            if isinstance(error_data, dict):
+                provider_message = (
+                    error_data.get("message")
+                    or error_data.get("error_description")
+                    or error_data.get("detail")
+                )
+            elif isinstance(error_data, str):
+                provider_message = error_data
+
+        if not provider_message:
+            provider_message = str(exc) or type(exc).__name__
+
+        # Redact common credential formats and keep the response short.
+        import re
+        provider_message = re.sub(
+            r"(?i)(bearer\\s+)[^\\s,;]+", r"\\1[redacted]", provider_message
+        )
+        provider_message = re.sub(
+            r"(?i)(api[_ -]?key[\\"'=:\\s]+)[^\\s,;]+",
+            r"\\1[redacted]",
+            provider_message,
+        )
+        api_key = os.getenv("OPENAI_API_KEY", "")
+        if api_key:
+            provider_message = provider_message.replace(api_key, "[redacted]")
+        provider_message = provider_message[:400]
+
+        logger.exception(
+            "AI provider request failed: type=%s status=%s message=%s",
+            type(exc).__name__,
+            status_code,
+            provider_message,
+        )
+        status_label = f"HTTP {status_code}" if status_code else type(exc).__name__
+        raise HTTPException(
+            status_code=502,
+            detail=f"AI provider request failed ({status_label}): {provider_message}",
+        )
