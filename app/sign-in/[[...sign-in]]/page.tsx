@@ -19,7 +19,6 @@ export default function SignInPage() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
 
   useEffect(() => {
     const client = getSupabase();
@@ -36,14 +35,13 @@ export default function SignInPage() {
   async function sendLink(event: FormEvent) {
     event.preventDefault();
     setError("");
-    setInfo("");
     const client = getSupabase();
     if (!client) {
-      setError("Email login is not configured yet. Please try again later.");
+      setError("Sign-in is temporarily unavailable. Please try again later.");
       return;
     }
     const normalizedEmail = email.trim().toLowerCase();
-    if (!/^\S+@\S+\.\S+$/.test(normalizedEmail)) {
+    if (!/^\\S+@\\S+\\.\\S+$/.test(normalizedEmail)) {
       setError("Enter a valid email address.");
       return;
     }
@@ -61,43 +59,66 @@ export default function SignInPage() {
       return;
     }
     setSent(true);
-    setInfo(`A secure sign-in link has been sent to ${normalizedEmail}. Open that email on this device to finish signing in.`);
   }
 
   return (
-    <main className="auth-page">
-      <div className="auth-top">
-        <a className="auth-brand" href="/">
-          <span className="auth-brand-mark">a</span>
-          arcnoids<span>.ai</span>
+    <main className="instinct-auth-page">
+      <header className="instinct-auth-header">
+        <a className="instinct-auth-brand" href="/">
+          <span className="instinct-auth-symbol">a</span>
+          <span>arcnoid</span>
         </a>
-      </div>
-      <section className="auth-content">
-        <div className="auth-setup">
-          <h1>{sent ? "Check your inbox." : "Your AI workspace awaits."}</h1>
-          <p>{sent
-            ? "Use the secure sign-in link in your email. You don't need to enter a code."
-            : "Enter your email address and we'll send you a secure one-time sign-in link."}</p>
-          <form onSubmit={sendLink}>
-            <input
-              type="email"
-              autoComplete="email"
-              inputMode="email"
-              required
-              value={email}
-              onChange={(event) => { setEmail(event.target.value); setSent(false); setInfo(""); }}
-              placeholder="you@example.com"
-              className="auth-email-input"
-            />
-            <button className="auth-submit" type="submit" disabled={busy}>
-              {busy ? "Sending link..." : sent ? "Send another link" : "Continue with email"}
-            </button>
-          </form>
-          {info && <p role="status">{info}</p>}
-          {error && <p role="alert" className="auth-error">{error}</p>}
+      </header>
+
+      <section className="instinct-auth-main">
+        <div className="instinct-auth-card">
+          <div className="instinct-auth-mark">a</div>
+          {sent ? (
+            <>
+              <h1>Check your email</h1>
+              <p className="instinct-auth-description">
+                We sent a sign-in link to <strong>{email.trim()}</strong>. Open it to continue to your workspace.
+              </p>
+              <button className="instinct-auth-secondary" type="button" onClick={() => setSent(false)}>
+                Use a different email
+              </button>
+            </>
+          ) : (
+            <>
+              <h1>Welcome to Arcnoid</h1>
+              <p className="instinct-auth-description">
+                Your personal AI, ready when you are.
+              </p>
+              <form className="instinct-auth-form" onSubmit={sendLink}>
+                <label htmlFor="arcnoid-email">Email address</label>
+                <input
+                  id="arcnoid-email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="name@example.com"
+                />
+                <button className="instinct-auth-submit" type="submit" disabled={busy}>
+                  {busy ? "Sending link..." : "Continue with email"}
+                  {!busy && <span aria-hidden="true">→</span>}
+                </button>
+              </form>
+              {error && <p className="instinct-auth-error" role="alert">{error}</p>}
+              <div className="instinct-auth-divider"><span>PRIVATE BY DESIGN</span></div>
+              <p className="instinct-auth-footnote">
+                By continuing, you agree to our Terms of Service and Privacy Policy.
+              </p>
+            </>
+          )}
         </div>
       </section>
-      <p className="auth-legal">By continuing, you agree to Arcnoids AI’s Terms and Privacy Policy.</p>
+      <footer className="instinct-auth-footer">
+        <span>© 2026 Arcnoid</span>
+        <span>Personal intelligence, in one place.</span>
+      </footer>
     </main>
   );
 }
