@@ -177,3 +177,32 @@ a{color:inherit}
 @media(max-width:1050px){.ai-integrations-panel{width:270px;padding-left:14px;padding-right:14px}}
 @media(max-width:820px){.ai-integrations-panel{width:100%;min-height:auto;border-left:0;border-top:1px solid #ececea;padding:20px;display:block}.ai-integrations-head{max-width:600px}.ai-integrations-intro{margin-bottom:15px}.ai-integration-card{max-width:600px}.ai-integrations-foot{margin-top:12px;padding-top:12px}}
 @media(max-width:700px){.ai-workspace{flex-wrap:wrap}.ai-sidebar{min-height:100vh}.ai-main{min-height:100vh}.ai-integrations-panel{margin-left:58px;width:calc(100% - 58px)}}
+
+/* Minimal, calm Instinct-inspired authentication screen */
+.instinct-auth-page{min-height:100svh;background:#fff;color:#191919;display:flex;flex-direction:column;font-family:Inter,Arial,sans-serif}
+.instinct-auth-header{height:76px;width:100%;padding:0 48px;display:flex;align-items:center}
+.instinct-auth-brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#171717;font-size:18px;font-weight:600;letter-spacing:-.65px}
+.instinct-auth-symbol{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#171717;color:#fff;font-size:18px;font-weight:500}
+.instinct-auth-main{flex:1;display:flex;align-items:center;justify-content:center;padding:42px 20px 72px}
+.instinct-auth-card{width:100%;max-width:370px;text-align:center}
+.instinct-auth-mark{width:42px;height:42px;border-radius:50%;background:#171717;color:white;display:grid;place-items:center;font-size:25px;margin:0 auto 27px}
+.instinct-auth-card h1{font-size:29px;line-height:1.2;letter-spacing:-1.25px;font-weight:600;margin:0 0 10px}
+.instinct-auth-description{font-size:13px;line-height:1.7;color:#858580;margin:0 auto 31px;max-width:330px}
+.instinct-auth-description strong{color:#333;font-weight:600;overflow-wrap:anywhere}
+.instinct-auth-form{text-align:left}
+.instinct-auth-form label{display:block;font-size:11px;font-weight:600;color:#444;margin:0 0 8px}
+.instinct-auth-form input{width:100%;height:48px;border:1px solid #dededb;border-radius:7px;background:#fff;padding:0 13px;font:inherit;font-size:13px;color:#222;outline:none;transition:border-color .15s,box-shadow .15s}
+.instinct-auth-form input::placeholder{color:#b0b0ac}
+.instinct-auth-form input:focus{border-color:#888;box-shadow:0 0 0 3px #1717170a}
+.instinct-auth-submit{height:48px;width:100%;margin-top:12px;border:1px solid #171717;border-radius:7px;background:#171717;color:#fff;font:inherit;font-size:12px;font-weight:550;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .15s}
+.instinct-auth-submit:hover{background:#333}
+.instinct-auth-submit:disabled{opacity:.55;cursor:wait}
+.instinct-auth-submit span{font-size:17px;font-weight:400}
+.instinct-auth-divider{display:flex;align-items:center;gap:13px;margin:28px 0 16px;color:#aaa;font-size:9px;letter-spacing:1.4px}
+.instinct-auth-divider:before,.instinct-auth-divider:after{content:"";height:1px;background:#eee;flex:1}
+.instinct-auth-footnote{font-size:10px;line-height:1.7;color:#aaa;margin:0}
+.instinct-auth-error{font-size:12px;line-height:1.5;color:#b43d35;margin:14px 0 0}
+.instinct-auth-secondary{height:43px;padding:0 17px;border:1px solid #e5e5e2;border-radius:7px;background:#fff;color:#333;font:inherit;font-size:11px;cursor:pointer}
+.instinct-auth-secondary:hover{background:#f8f8f6}
+.instinct-auth-footer{width:100%;padding:20px 48px;display:flex;justify-content:space-between;gap:15px;color:#aaa;font-size:10px}
+@media(max-width:600px){.instinct-auth-header{height:65px;padding:0 22px}.instinct-auth-main{padding:30px 24px 65px}.instinct-auth-card h1{font-size:27px}.instinct-auth-footer{padding:18px 22px;font-size:9px}}
