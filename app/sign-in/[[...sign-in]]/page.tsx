@@ -50,7 +50,7 @@ export default function SignInPage() {
       email: normalizedEmail,
       options: {
         shouldCreateUser: true,
-        emailRedirectTo: `${APP_URL}/sign-in`,
+        emailRedirectTo: `${APP_URL}/auth/callback`,
       },
     });
     setBusy(false);
